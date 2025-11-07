@@ -47,23 +47,28 @@ class MindSpider:
     def check_config(self) -> bool:
         """检查基础配置"""
         logger.info("检查基础配置...")
-        
+
         # 检查settings配置项
         required_configs = [
             'DB_HOST', 'DB_PORT', 'DB_USER', 'DB_PASSWORD', 'DB_NAME', 'DB_CHARSET',
             'MINDSPIDER_API_KEY', 'MINDSPIDER_BASE_URL', 'MINDSPIDER_MODEL_NAME'
         ]
-        
+
+        # DB_PASSWORD可以为空（root用户无密码的情况）
+        optional_empty_configs = ['DB_PASSWORD']
+
         missing_configs = []
         for config_name in required_configs:
-            if not hasattr(settings, config_name) or not getattr(settings, config_name):
+            if not hasattr(settings, config_name):
                 missing_configs.append(config_name)
-        
+            elif config_name not in optional_empty_configs and not getattr(settings, config_name):
+                missing_configs.append(config_name)
+
         if missing_configs:
             logger.error(f"配置缺失: {', '.join(missing_configs)}")
             logger.error("请检查.env文件中的环境变量配置信息")
             return False
-        
+
         logger.info("基础配置检查通过")
         return True
     
